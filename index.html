@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="theme-color" content="#1F344D"/>
+<meta name="description" content="ApplyRight — check your documents, photo, signature, name and dates in your browser before you submit. Nothing leaves your device."/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+<title>ApplyRight — Check before submitting</title>
+<script src="assets/pdf.js"></script>
+<script src="assets/tesseract.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Lucide-style SVG sprite (stroke icons only, no emoji) -->
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <defs>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#16A67A"/><stop offset="100%" stop-color="#FFB84D"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.29 3.86-8.47 14.14A2 2 0 0 0 3.53 21h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><polyline points="12 7 12 12 15 15"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-template" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="9" height="7" rx="1"/><rect x="16" y="14" width="5" height="7" rx="1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+</svg>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" id="brandHome"><span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>Apply<span>Right</span></a>
+    <div class="topbar-actions">
+      <button class="btn ghost icon-only" id="installBtn" type="button" hidden title="Install app" aria-label="Install app"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button>
+      <button class="btn ghost icon-only" id="notifBtn" type="button" title="Notifications" aria-label="Notifications"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="notif-badge" id="notifBadge" hidden>0</span></button>
+      <button class="btn ghost icon-only" id="helpBtn" type="button" title="Help (?) " aria-label="Help"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button>
+      <button class="btn ghost icon-only" id="themeBtn" type="button" title="Switch theme" aria-label="Switch light / dark theme"><svg class="ic" id="themeIcon" aria-hidden="true"><use href="#i-moon"/></svg><span class="visually-hidden" id="themeLabel">Dark theme</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <div class="layout">
+    <!-- ============ SIDEBAR ============ -->
+    <nav class="sidebar" aria-label="Primary">
+      <div class="sidebar-nav" id="sidebarNav" role="list">
+        <button class="nav-item" type="button" data-view="applications" aria-current="page" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Applications</button>
+        <button class="nav-item" type="button" data-view="history" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>History</button>
+        <button class="nav-item" type="button" data-view="documents" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Documents</button>
+        <button class="nav-item" type="button" data-view="templates" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-template"/></svg>Templates</button>
+        <button class="nav-item" type="button" data-view="reports" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Reports</button>
+        <button class="nav-item" type="button" data-view="settings" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+      </div>
+      <div class="sidebar-note"><strong>Private by design.</strong><br/>Files are checked only in this browser, on this device. They are never uploaded anywhere — not even to your own backend.</div>
+    </nav>
+
+    <!-- ============ MAIN ============ -->
+    <main class="main" id="main">
+      <section class="hero" data-view="applications reports">
+        <span class="eyebrow"><svg class="ic sm" aria-hidden="true"><use href="#i-shield"/></svg>Check before you submit</span>
+        <h1>Check <span class="hl">before submitting</span>.</h1>
+        <p class="hero-sub">Upload your documents and ApplyRight runs real checks in your browser — missing documents, photo &amp; signature size, name spelling, date mismatches, PDF quality and duplicates — then gives you one honest readiness report.</p>
+        <div class="hero-ctas">
+          <button class="btn primary" id="ctaStart" type="button"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Start checking</button>
+          <button class="btn" id="ctaHow" type="button"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>How it works</button>
+        </div>
+        <div class="trust-row" aria-label="Privacy promises">
+          <span class="trust-chip"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Processed on this device only</span>
+          <span class="trust-chip"><svg class="ic" aria-hidden="true"><use href="#i-x-circle"/></svg>Files never leave this device</span>
+          <span class="trust-chip"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Clear all, any time</span>
+        </div>
+      </section>
+
+      <div class="notice privacy" data-view="applications">
+        <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>
+        <div class="grow"><strong>Private by design:</strong> Your files are processed <strong>only in this browser, on this device</strong>. They are never uploaded anywhere. Close this page and they are gone.</div>
+        <button class="btn danger" id="clearAllBtn" type="button">Clear all files &amp; data</button>
+      </div>
+      <div class="notice warn" data-view="applications">
+        <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div class="grow"><strong>Please read:</strong> This checks completeness and visible problems only. It cannot guarantee your application will be accepted. Always follow the official instructions for your application.</div>
+      </div>
+
+      <!-- READINESS (score lives in main, above the checklist on mobile) -->
+      <section class="card" id="readinessCard" data-view="applications reports" aria-labelledby="readinessTitle">
+        <div class="readiness">
+          <div class="ring" role="img" aria-label="Readiness score" id="ringWrap">
+            <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+              <circle class="ring-track" cx="52" cy="52" r="44" fill="none" stroke-width="9"/>
+              <circle class="ring-fg" id="ringFg" cx="52" cy="52" r="44" fill="none" stroke-width="9" stroke-dasharray="276.5" stroke-dashoffset="276.5"/>
+            </svg>
+            <div class="ring-val" id="ringVal">—</div>
+          </div>
+          <div class="readiness-body">
+            <h2 id="readinessTitle">Your readiness score</h2>
+            <p class="score-state" id="readinessState">No checks run yet. Upload your files and run the checks to see your score here.</p>
+            <div class="bar" id="readinessBarWrap"><i id="scoreBar"></i></div>
+            <div class="mini-breakdown" id="readinessBreakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 1 -->
+      <section class="card" id="stepType" data-view="applications templates" aria-labelledby="step1Title">
+        <div class="step-head"><span class="step-num" aria-hidden="true">1</span><div><h2 id="step1Title">What are you submitting?</h2><p class="sub small muted">Choosing a type loads a generic starting checklist. Edit it to match your official instructions — the generic list is only a starting point, not the official list.</p></div></div>
+        <div class="pills" id="typePills" role="group" aria-label="Application type">
+          <button class="pill" data-type="college" aria-pressed="true" type="button"><svg class="ic" aria-hidden="true"><use href="#i-grad"/></svg>College admission</button>
+          <button class="pill" data-type="job" aria-pressed="false" type="button"><svg class="ic" aria-hidden="true"><use href="#i-brief"/></svg>Job application</button>
+          <button class="pill" data-type="govt" aria-pressed="false" type="button"><svg class="ic" aria-hidden="true"><use href="#i-bank"/></svg>Government form</button>
+          <button class="pill" data-type="scholarship" aria-pressed="false" type="button"><svg class="ic" aria-hidden="true"><use href="#i-award"/></svg>Scholarship</button>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="card" id="stepDetails" data-view="applications" aria-labelledby="step2Title">
+        <div class="step-head"><span class="step-num" aria-hidden="true">2</span><div><h2 id="step2Title">Your details</h2><p class="sub small muted">Used only for the name &amp; date checks, on this device.</p></div></div>
+        <div class="grid two">
+          <div><label for="fullName">Your full name — exactly as it should appear</label><input type="text" id="fullName" placeholder="e.g. Aryan Kumar Shah" autocomplete="name"/></div>
+          <div><label for="dob">Your date of birth</label><input type="date" id="dob"/></div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="card" id="stepUpload" data-view="applications documents" aria-labelledby="step3Title">
+        <div class="step-head"><span class="step-num" aria-hidden="true">3</span><div><h2 id="step3Title">Upload your documents</h2><p class="sub small muted">JPG, JPEG, PNG or PDF. Multiple files allowed. Nothing leaves your device. Tap any file name to preview it full-screen.</p></div></div>
+        <div class="drop" id="dropZone">
+          <svg class="ic lg" aria-hidden="true"><use href="#i-upload"/></svg>
+          <p><strong>Tap to choose files</strong> or drag &amp; drop them here</p>
+          <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple aria-label="Choose files to upload"/>
+        </div>
+        <div id="fileList"><p class="muted small mt10">No files yet. Upload your photograph, signature and documents to begin.</p></div>
+        <div id="dupBox"></div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="card" id="stepChecklist" data-view="applications templates" aria-labelledby="step4Title">
+        <div class="step-head"><span class="step-num" aria-hidden="true">4</span><div><h2 id="step4Title">Required documents checklist</h2><p class="sub small muted">Tick the documents your <strong>official</strong> instructions require. Edit names, remove ones you don't need, or add your own. ApplyRight matches uploaded <strong>file names</strong> against this list — rename a file (e.g. <em>income-certificate.pdf</em>) or use “Assign file” if the name doesn't match. A document is only marked present when a real file is matched or assigned — never guessed.</p></div></div>
+        <div id="reqList"></div>
+        <div class="rowflex"><input type="text" id="newReq" placeholder="Add a required document, e.g. Caste certificate" class="flex1-200" aria-label="Add a required document"/><button class="btn" id="addReqBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add</button></div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="card" id="stepInstr" data-view="applications" aria-labelledby="step5Title">
+        <div class="step-head"><span class="step-num" aria-hidden="true">5</span><div><h2 id="step5Title">Paste official instructions <span class="muted fw500">(optional)</span></h2><p class="sub small muted">Paste the instructions from the official notice. Lines mentioning <em>required, must, mandatory, size, KB</em> or <em>format</em> are highlighted, and you can turn them into checklist items.</p></div></div>
+        <textarea id="instrText" placeholder="Paste official instructions here…" aria-label="Paste official instructions"></textarea>
+        <div class="rowflex mt8"><button class="btn" id="highlightBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>Highlight key lines</button><button class="btn" id="toChecklistBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Turn highlighted lines into checklist items</button></div>
+        <div id="highlightOut" class="mt10"></div>
+      </section>
+
+      <!-- STEP 6 -->
+      <section class="card" id="stepRules" data-view="applications" aria-labelledby="step6Title">
+        <div class="step-head"><span class="step-num" aria-hidden="true">6</span><div><h2 id="step6Title">Photo &amp; signature size rules</h2><p class="sub small muted">Enter the limits from your official instructions. Leave a block empty if it doesn't apply.</p></div></div>
+        <div class="grid two">
+          <div class="rule-box">
+            <h3><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg> Photograph</h3>
+            <label for="photoFile">Which uploaded file is your photo?</label><select id="photoFile"><option value="">— None selected —</option></select>
+            <div class="grid three">
+              <div><label for="photoKB">Max size (KB)</label><input type="number" id="photoKB" value="50" min="1"/></div>
+              <div><label for="photoW">Width (px)</label><input type="number" id="photoW" value="200" min="0"/></div>
+              <div><label for="photoH">Height (px)</label><input type="number" id="photoH" value="230" min="0"/></div>
+            </div>
+            <label for="photoFmt">Required format</label><select id="photoFmt"><option value="JPG">JPG</option><option value="PNG">PNG</option><option value="ANY">Any</option></select>
+          </div>
+          <div class="rule-box">
+            <h3><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> Signature</h3>
+            <label for="sigFile">Which uploaded file is your signature?</label><select id="sigFile"><option value="">— None selected —</option></select>
+            <div class="grid three">
+              <div><label for="sigKB">Max size (KB)</label><input type="number" id="sigKB" value="20" min="1"/></div>
+              <div><label for="sigW">Width (px)</label><input type="number" id="sigW" value="0" min="0"/></div>
+              <div><label for="sigH">Height (px)</label><input type="number" id="sigH" value="0" min="0"/></div>
+            </div>
+            <label for="sigFmt">Required format</label><select id="sigFmt"><option value="JPG">JPG</option><option value="PNG">PNG</option><option value="ANY">Any</option></select>
+            <p class="small muted">Set width/height to 0 if the instructions don't specify dimensions.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 7 RUN -->
+      <section class="card" id="stepRun" data-view="applications" aria-labelledby="step7Title">
+        <div class="step-head"><span class="step-num" aria-hidden="true">7</span><div><h2 id="step7Title">Run all checks</h2><p class="sub small muted">Text is read from PDFs directly, and from images using OCR (Tesseract.js) in your browser. OCR needs the internet the first time it runs — its reader files are downloaded from a CDN. OCR on several images can take a minute. <strong>OCR may misread handwriting or low-quality scans — verify yourself</strong> against the exact text shown in the report.</p></div></div>
+        <div class="progress" id="progWrap" role="progressbar" aria-label="Checking progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progBar"></i></div>
+        <p class="small" id="progText" aria-live="polite"></p>
+        <button class="btn primary btn-lg" id="runBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>Run all checks <span class="kbd-hint">Ctrl+Enter</span></button>
+        <p class="small mt8" id="runMsg" aria-live="polite"></p>
+      </section>
+
+      <!-- REPORT -->
+      <section class="card" id="reportCard" data-view="applications reports" class="is-hidden" aria-labelledby="reportTitle">
+        <h2 id="reportTitle">Your readiness report</h2>
+        <div id="reportSkeleton" class="is-hidden" aria-hidden="true">
+          <div class="skel skel-line short"></div><div class="skel skel-block"></div><div class="skel skel-line mid"></div><div class="skel skel-block"></div>
+        </div>
+        <div id="reportContent">
+          <div id="successBanner" class="success-banner" class="is-hidden"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><div class="grow" id="successBannerText"></div></div>
+          <div class="scorewrap">
+            <div class="scorebig" id="scoreBig">—</div>
+            <div class="bar flex1-160"><i id="scoreBarReport"></i></div>
+          </div>
+          <p class="small muted" id="scoreNote"></p>
+          <div id="breakdown"></div>
+          <div id="reportBody"></div>
+          <div class="rowflex mt14">
+            <button class="btn primary" id="downloadBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download report (.txt)</button>
+            <button class="btn" id="copyBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Copy report as text</button>
+            <input type="text" id="saveName" placeholder="Name this check, e.g. College form – Dec" class="flex1-180" aria-label="Name this check"/>
+            <button class="btn" id="saveBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save this check</button>
+          </div>
+          <p class="small" id="copyMsg" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- HISTORY PREVIEW (Home) -->
+      <section class="card" id="savedCard" data-view="applications" aria-labelledby="savedTitle">
+        <div class="step-head"><span class="step-num accent" aria-hidden="true"><svg class="ic sm" aria-hidden="true"><use href="#i-history"/></svg></span><div><h2 id="savedTitle">Recent history</h2><p class="sub small muted">Your latest checks, saved on this device only — name, date, score and missing items, never your files.</p></div></div>
+        <div id="savedList"><p class="muted small">No history yet. Run the checks and tap “Save this check”.</p></div>
+        <div class="history-actions"><button class="btn primary" id="openHistoryBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Open History</button></div>
+      </section>
+
+      <!-- ============ HISTORY VIEW ============ -->
+      <section class="card" id="historyCard" data-view="history" aria-labelledby="historyTitle" hidden>
+        <div class="step-head"><span class="step-num accent" aria-hidden="true"><svg class="ic sm" aria-hidden="true"><use href="#i-history"/></svg></span><div><h2 id="historyTitle">History</h2><p class="sub small muted">Every check you have saved, grouped by when you ran it. Tap a card to see its details. Saved on this device only — never your files.</p></div></div>
+        <div class="history-actions mb-s2"><button class="btn danger" id="clearHistoryBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Clear all history</button><button class="btn" id="historyBackBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Back to Applications</button></div>
+        <p class="small" id="historyMsg" aria-live="polite"></p>
+        <div id="historyList"></div>
+      </section>
+
+      <!-- ============ SETTINGS VIEW ============ -->
+      <section class="card" data-view="settings" aria-labelledby="settingsTitle" hidden>
+        <div class="step-head"><span class="step-num" aria-hidden="true"><svg class="ic sm" aria-hidden="true"><use href="#i-settings"/></svg></span><div><h2 id="settingsTitle">Settings</h2><p class="sub small muted">Profile, appearance, language, notifications, privacy and your data — all in one place.</p></div></div>
+      </section>
+
+      <section class="card" data-view="settings" aria-labelledby="accountTitle" hidden>
+        <h2 id="accountTitle" class="sec-h"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> Profile &amp; Account</h2>
+        <p class="small muted">Sign in with your own backend account (email + password). One account works in all 7 apps that use Aryan's own backend. Signing in is optional — everything in ApplyRight works without an account.</p>
+        <p class="small" id="authBackendStatus" aria-live="polite">Backend: no URL saved yet. Connect it in Developer Only below.</p>
+        <div id="authSignedOut">
+          <label for="authName">Your name <span class="muted">(optional, for sign-up)</span></label>
+          <input type="text" id="authName" placeholder="e.g. Aryan Kumar Shah" autocomplete="name"/>
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email"/>
+          <label for="authPass">Password</label>
+          <input type="password" id="authPass" placeholder="At least 6 characters" autocomplete="current-password"/>
+          <div class="history-actions"><button class="btn primary" id="authSignUpBtn" type="button">Sign up</button><button class="btn" id="authSignInBtn" type="button">Sign in</button></div>
+          <p class="small muted">Email + password is the real login. OTP login on this backend is dev-only — the code is printed in the server console and no SMS is ever sent — so it is not offered here.</p>
+        </div>
+        <div id="authSignedIn" hidden>
+          <p><strong id="authWho">—</strong><br/><span class="small muted" id="authMeta">—</span></p>
+          <div class="history-actions"><button class="btn" id="authSyncBtn" type="button">Check my sign-in &amp; sync status</button><button class="btn danger" id="authSignOutBtn" type="button">Sign out</button></div>
+          <p class="small" id="authSyncStatus" aria-live="polite"></p>
+          <p class="small muted">When you are signed in, saving a check also sends its summary — name, type, score and missing items only, never your files — to your own backend.</p>
+        </div>
+        <p class="small" id="authMsg" aria-live="polite"></p>
+      </section>
+
+      <section class="card" data-view="settings" aria-labelledby="appearanceTitle" hidden>
+        <h2 id="appearanceTitle" class="sec-h"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg> Appearance</h2>
+        <p class="small muted">Light, dark, or follow your device. Your choice is remembered on this device.</p>
+        <div class="pills" role="group" aria-label="Theme">
+          <button class="pill" id="themeLightBtn" type="button" aria-pressed="false">Light</button>
+          <button class="pill" id="themeDarkBtn" type="button" aria-pressed="false">Dark</button>
+          <button class="pill" id="themeSystemBtn" type="button" aria-pressed="true">System</button>
+        </div>
+      </section>
+
+      <section class="card" data-view="settings" aria-labelledby="languageTitle" hidden>
+        <h2 id="languageTitle" class="sec-h"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Language</h2>
+        <p class="small muted">Choose the language for the app.</p>
+        <label for="langSelect">App language</label>
+        <select id="langSelect"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option></select>
+        <p class="small" id="langNote" aria-live="polite"></p>
+      </section>
+
+      <section class="card" data-view="settings" aria-labelledby="notifTitle" hidden>
+        <h2 id="notifTitle" class="sec-h"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg> Notifications</h2>
+        <p class="small muted">ApplyRight has no server and sends no push messages. Notifications are created on this device only — for example when a check finishes or a check is saved — and shown in the notification centre.</p>
+        <div class="settings-row"><div class="grow"><h3>In-app notifications</h3><p class="small muted m0">Show check results and account messages in the notification centre (bell, top right).</p></div><button class="btn" id="notifInAppBtn" type="button" aria-pressed="true">On</button></div>
+        <div class="settings-row"><div class="grow"><h3>Device notifications</h3><p class="small muted m0">Also show a system notification on this device when a check finishes.</p></div><button class="btn" id="notifDeviceBtn" type="button" aria-pressed="false">Off</button></div>
+        <p class="small" id="notifPermStatus" aria-live="polite">Device notifications are off.</p>
+        <div class="history-actions"><button class="btn" id="notifOpenBtn" type="button">Open notification centre</button><button class="btn" id="notifMarkAllBtn" type="button">Mark all as read</button></div>
+      </section>
+
+      <section class="card" data-view="settings" aria-labelledby="privacyTitle" hidden>
+        <h2 id="privacyTitle" class="sec-h"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg> Privacy &amp; Data</h2>
+        <p class="small muted">Every check runs in this browser tab. Your files are never sent anywhere, and saved history stores only a name, date, score and missing items — never the files themselves. If you are signed in, a saved check's summary is also sent to your own backend (never your files).</p>
+        <div class="history-actions"><button class="btn" id="exportDataBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Export my data (.json)</button><button class="btn danger" id="clearHistory2Btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Clear history</button><button class="btn danger" id="clearSaved2Btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Clear saved data</button><button class="btn danger" id="deleteAllBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Delete all data</button></div>
+        <p class="small muted">Clear history, Clear saved data and Delete all data each ask you to tap twice, so a single accidental tap deletes nothing.</p>
+        <p class="small" id="privacyMsg" aria-live="polite"></p>
+      </section>
+
+      <section class="card" data-view="settings" aria-labelledby="aboutTitle" hidden>
+        <h2 id="aboutTitle" class="sec-h"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg> About ApplyRight</h2>
+        <p class="small muted">ApplyRight checks your job, internship, college, scholarship and government-form applications before you submit — documents, photo &amp; signature size, name spelling, date mismatches, PDF quality and duplicates — then gives you one honest readiness score and report.</p>
+        <p class="small muted">Version 1.1 — own-backend build. Works fully on this device with no backend, or connected to Aryan's own backend.</p>
+        <p class="small muted">Built with pdf.js (Mozilla) for PDF reading and Tesseract.js for OCR. Made by Aryan Kumar Shah — Aspiring Software Developer.</p>
+      </section>
+
+      <section class="card" data-view="settings" aria-labelledby="settingsHistoryTitle" hidden>
+        <h2 id="settingsHistoryTitle" class="sec-h"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg> History</h2>
+        <p class="small muted">See every check you have saved, grouped by day, in one place.</p>
+        <div class="history-actions"><button class="btn primary" id="settingsOpenHistoryBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Open History</button><button class="btn danger" id="settingsClearHistoryBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Clear all history</button></div>
+      </section>
+
+      <section class="card" data-view="settings" aria-labelledby="settingsHelpTitle" hidden>
+        <h2 id="settingsHelpTitle" class="sec-h"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg> Help</h2>
+        <p class="small muted">How the checks work, what the score means, and what to do when a file can't be read.</p>
+        <div class="history-actions"><button class="btn" id="settingsHelpBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>Open help &amp; troubleshooting</button></div>
+      </section>
+
+      <!-- Developer Only — LAST section in Settings -->
+      <section class="card" data-view="settings" aria-labelledby="devTitle" hidden>
+        <button class="dev-toggle" id="devToggle" type="button" aria-expanded="false" aria-controls="devBody">
+          <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>
+          <span class="grow"><strong id="devTitle">Developer Only</strong><br/><span class="small muted">For the app developer only. Normal users never need anything in here.</span></span>
+          <svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="dev-body" id="devBody" hidden>
+          <h3>Own backend connection</h3>
+          <p class="small muted">Connect Aryan's own backend (Node.js + Express + SQLite) so you can sign in with email + password. This backend uses email + password login — there is no key to paste here.</p>
+          <p class="small muted">No backend? No problem — the app also works on this device without a backend. Files are checked in your browser and history is saved on this device. The app shell works offline after your first visit, but reading text from images (OCR) needs the internet — its reader files are downloaded from a CDN the first time.</p>
+          <label for="devBackendUrl">Own Backend API Base URL</label>
+          <input type="text" id="devBackendUrl" placeholder="https://aryan-own-backend.onrender.com" autocomplete="off" spellcheck="false"/>
+          <p class="small muted">Deploy the <strong>own-backend</strong> folder free on Render first, then paste its URL here. Use https:// for a deployed backend — http://localhost is allowed only for testing on your own computer.</p>
+          <div class="history-actions"><button class="btn primary" id="devSaveBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save &amp; connect</button><button class="btn danger" id="devRemoveBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Remove</button></div>
+          <div class="status-line"><span class="status-dot" id="devStatusDot" aria-hidden="true"></span><span id="devStatus">No backend URL saved yet.</span></div>
+          <p class="small" id="devMsg" aria-live="polite"></p>
+        </div>
+      </section>
+
+<p class="small muted ta-center" data-view="applications">ApplyRight checks completeness and visible problems only. It cannot guarantee your application will be accepted.</p>
+    </main>
+
+    <!-- ============ RIGHT RAIL ============ -->
+    <aside class="rail" aria-label="Checklist progress and help">
+      <section class="card rail-card" id="railProgress" aria-labelledby="railProgressTitle">
+        <h2 id="railProgressTitle"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg> Checklist progress</h2>
+        <div class="rail-num" id="railCount">0 / 0</div>
+        <p class="small muted" id="railCountNote">documents present</p>
+        <div class="bar my8"><i id="railBar"></i></div>
+        <ul class="rail-list" id="railMissing"><li><svg class="ic sm" aria-hidden="true"><use href="#i-info"/></svg><span>No required documents ticked yet.</span></li></ul>
+      </section>
+
+      <section class="card rail-card" aria-labelledby="railPrivacyTitle">
+        <h2 id="railPrivacyTitle"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg> Privacy, in plain words</h2>
+        <p class="small muted">Every check runs in this browser tab. Your files are never sent anywhere, and saved checks store only a name, date, score and missing items — never the files themselves.</p>
+        <button class="btn danger w100" type="button" data-action="clear-all"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Clear all files &amp; data</button>
+      </section>
+
+      <section class="card rail-card" aria-labelledby="railKeysTitle">
+        <h2 id="railKeysTitle">Keyboard shortcuts</h2>
+        <ul class="shortcuts-list">
+          <li><span>Run all checks</span><span><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span></span></li>
+          <li><span>Open help</span><span><span class="kbd">?</span></span></li>
+          <li><span>Close preview / help</span><span><span class="kbd">Esc</span></span></li>
+          <li><span>Switch theme</span><span><span class="kbd">T</span></span></li>
+        </ul>
+        <div class="mt12"><button class="btn w100" id="railHelpBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>Open help &amp; troubleshooting</button></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<!-- Sticky mobile review bar -->
+<div class="sticky-bar" id="stickyBar">
+  <span class="score-mini" id="stickyScore">Score: —</span>
+  <button class="btn primary" id="stickyReviewBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>Review submission</button>
+</div>
+
+<!-- Full-screen file preview -->
+<div class="overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+  <div class="overlay-head">
+    <svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>
+    <span class="title" id="previewTitle">Preview</span>
+    <button class="btn icon-only" id="previewClose" type="button" aria-label="Close preview"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="overlay-body" id="previewBody"></div>
+</div>
+
+<!-- Help in place -->
+<div class="help-overlay" id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-panel">
+  <div class="dialog-body">
+    <div class="dialog-head"><h2 id="helpTitle">How ApplyRight works</h2><button class="btn ghost icon-only" id="helpClose" type="button" aria-label="Close help"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <h3>1. Pick your application type</h3>
+    <p class="small muted">College, job, government form or scholarship loads a generic starting checklist. Always edit it to match your official instructions — the generic list is never the official list.</p>
+    <h3>2. Upload your files</h3>
+    <p class="small muted">JPG, PNG or PDF only. Files are read in this browser tab — nothing is uploaded. Tap any file name to preview it full-screen.</p>
+    <h3>3. Run the checks</h3>
+    <p class="small muted">ApplyRight checks document presence (by file name, or by the file you assign), photo &amp; signature size, dimensions and format, whether your exact name appears in each file, whether any date conflicts with your date of birth, PDF page count and text layer, and duplicates.</p>
+    <h3>Name &amp; OCR</h3>
+    <p class="small muted">PDF text is read directly. Images are read with OCR in your browser. OCR needs the internet — its reader files are downloaded from a CDN the first time it runs. OCR can misread handwriting or low-quality scans — the report shows the exact text found, so verify it yourself.</p>
+    <h3>Dates</h3>
+    <p class="small muted">A “different date” is often an issue or expiry date printed on the document, not an error. Check it yourself before changing anything.</p>
+    <h3>If a file can't be read</h3>
+    <p class="small muted">Remove the file and re-upload a clear copy. Corrupted or password-protected PDFs can't be read — export a fresh copy without a password.</p>
+    <h3>Your score</h3>
+    <p class="small muted">The readiness score is calculated only from the real checks that ran. Anything you skipped (no name entered, no photo selected) is left out, never guessed.</p>
+    <h3>Keyboard shortcuts</h3>
+    <p class="small muted"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> run checks · <span class="kbd">?</span> open this help · <span class="kbd">T</span> switch theme · <span class="kbd">Esc</span> close preview or help.</p>
+  </div>
+  </div>
+</div>
+
+<!-- History detail -->
+<div class="help-overlay" id="historyDialog" role="dialog" aria-modal="true" aria-labelledby="historyDetailTitle">
+  <div class="help-panel">
+  <div class="dialog-body">
+    <div class="dialog-head"><h2 id="historyDetailTitle">Check details</h2><button class="btn ghost icon-only" id="historyDetailClose" type="button" aria-label="Close details"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div id="historyDetailBody"></div>
+    <div class="history-actions"><button class="btn danger" id="historyDetailDelete" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete this entry</button><button class="btn" id="historyDetailBack" type="button">Back to History</button></div>
+  </div>
+  </div>
+</div>
+
+<!-- Notification centre (on-device only) -->
+<div class="help-overlay" id="notifDialog" role="dialog" aria-modal="true" aria-labelledby="notifDialogTitle">
+  <div class="help-panel">
+  <div class="dialog-body">
+    <div class="dialog-head"><h2 id="notifDialogTitle">Notifications</h2><button class="btn ghost icon-only" id="notifClose" type="button" aria-label="Close notifications"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="small muted">Made on this device only — check results, saved checks and account messages. There is no server sending you messages.</p>
+    <div id="notifList"></div>
+    <div class="history-actions"><button class="btn" id="notifDialogMarkAllBtn" type="button">Mark all as read</button><button class="btn danger" id="notifDialogClearBtn" type="button">Clear all notifications</button></div>
+  </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
